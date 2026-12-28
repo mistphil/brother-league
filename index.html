@@ -323,8 +323,9 @@ async function loadData(){
      const playerName=player?.name||"?";
 
      const earned=points.data.find(point=>
-      point.match_id===match.id&&point.player_id===x.player_id
-     );
+  String(point.match_id)===String(match.id)&&
+  String(point.player_id)===String(x.player_id)
+);
 
      let pointDisplay;
      let pointClass="player-points";
