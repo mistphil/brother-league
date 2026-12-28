@@ -26,13 +26,22 @@ button:disabled{opacity:.5;cursor:wait}
 .rank{font-size:25px;color:#a3e635;font-weight:bold}
 .name{font-weight:bold;margin:8px 0}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.team{background:#222938;border-radius:10px;padding:16px}
+.team{background:#222938;border-radius:10px;padding:16px;min-width:0}
 .hidden{display:none!important}
 .match{padding:14px 0;border-bottom:1px solid #303747}
 .match:last-child{border:0}
 .top{display:flex;gap:12px;align-items:center}
 .top button{margin-left:auto}
 .message{margin-top:15px;color:#a3e635}
+.search-results{margin-top:-8px;margin-bottom:12px}
+.team-option{display:block;width:100%;text-align:left;background:#303747;color:white;margin:5px 0;padding:12px}
+.team-option:hover{background:#414d63}
+.team-stats{font-size:13px;color:#aeb8c9;margin-top:5px}
+.selected-team{background:#263522;border:1px solid #587b30;border-radius:8px;padding:12px;margin:8px 0 14px;color:#c9f49a;font-size:14px}
+.new-team{background:#151b27;border:1px solid #3b465b;border-radius:9px;padding:14px;margin:10px 0}
+.new-team h4{margin:0 0 10px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-grid input{margin-bottom:8px}
 @media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.teams{grid-template-columns:1fr}header{padding:20px}}
 </style>
 </head>
@@ -76,6 +85,7 @@ button:disabled{opacity:.5;cursor:wait}
    <option value="1v1">1 gegen 1</option>
    <option value="2v2">2 gegen 2</option>
   </select>
+
   <div class="teams">
    <div class="team">
     <h3>Team 1</h3>
@@ -85,13 +95,34 @@ button:disabled{opacity:.5;cursor:wait}
      <label>Spieler 2</label>
      <select id="p2"></select>
     </div>
-    <label>Mannschaft</label>
-    <input id="team1" placeholder="z.B. Real Madrid">
-    <label>EA-Mannschaftsstärke</label>
-    <input id="rating1" type="number" min="0" max="99" step="0.1" placeholder="z.B. 85">
+
+    <label>Mannschaft suchen</label>
+    <input id="team1" placeholder="z.B. Real Madrid" autocomplete="off"
+     oninput="searchTeams(1)">
+    <div id="results1" class="search-results"></div>
+    <div id="selected1"></div>
+
+    <button type="button" class="secondary" onclick="showNewTeam(1)">
+     + Neue Mannschaft anlegen
+    </button>
+    <div id="newTeam1" class="new-team hidden">
+     <h4>Neue Mannschaft eintragen</h4>
+     <label>Name der Mannschaft</label>
+     <input id="newName1" placeholder="z.B. Real Madrid">
+     <div class="stat-grid">
+      <div><label>Gesamt (OVR)</label><input id="overall1" type="number" min="0" max="99" placeholder="85"></div>
+      <div><label>Angriff</label><input id="attack1" type="number" min="0" max="99" placeholder="86"></div>
+      <div><label>Mittelfeld</label><input id="midfield1" type="number" min="0" max="99" placeholder="84"></div>
+      <div><label>Abwehr</label><input id="defense1" type="number" min="0" max="99" placeholder="83"></div>
+     </div>
+     <button type="button" onclick="createTeam(1)">Mannschaft speichern</button>
+     <p id="newMessage1" class="message"></p>
+    </div>
+
     <label>Tore</label>
     <input id="goals1" type="number" min="0" step="1" placeholder="0">
    </div>
+
    <div class="team">
     <h3>Team 2</h3>
     <label>Spieler 1</label>
@@ -100,14 +131,35 @@ button:disabled{opacity:.5;cursor:wait}
      <label>Spieler 2</label>
      <select id="p4"></select>
     </div>
-    <label>Mannschaft</label>
-    <input id="team2" placeholder="z.B. FC Bayern">
-    <label>EA-Mannschaftsstärke</label>
-    <input id="rating2" type="number" min="0" max="99" step="0.1" placeholder="z.B. 85">
+
+    <label>Mannschaft suchen</label>
+    <input id="team2" placeholder="z.B. FC Bayern" autocomplete="off"
+     oninput="searchTeams(2)">
+    <div id="results2" class="search-results"></div>
+    <div id="selected2"></div>
+
+    <button type="button" class="secondary" onclick="showNewTeam(2)">
+     + Neue Mannschaft anlegen
+    </button>
+    <div id="newTeam2" class="new-team hidden">
+     <h4>Neue Mannschaft eintragen</h4>
+     <label>Name der Mannschaft</label>
+     <input id="newName2" placeholder="z.B. FC Bayern">
+     <div class="stat-grid">
+      <div><label>Gesamt (OVR)</label><input id="overall2" type="number" min="0" max="99" placeholder="85"></div>
+      <div><label>Angriff</label><input id="attack2" type="number" min="0" max="99" placeholder="86"></div>
+      <div><label>Mittelfeld</label><input id="midfield2" type="number" min="0" max="99" placeholder="84"></div>
+      <div><label>Abwehr</label><input id="defense2" type="number" min="0" max="99" placeholder="83"></div>
+     </div>
+     <button type="button" onclick="createTeam(2)">Mannschaft speichern</button>
+     <p id="newMessage2" class="message"></p>
+    </div>
+
     <label>Tore</label>
     <input id="goals2" type="number" min="0" step="1" placeholder="0">
    </div>
   </div>
+
   <button id="saveButton" onclick="saveMatch()">Spiel speichern</button>
   <p id="saveMessage" class="message"></p>
  </section>
@@ -121,10 +173,11 @@ button:disabled{opacity:.5;cursor:wait}
 <script>
 const SUPABASE_URL = "https://rkbagczjjtykzsnygofg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_zXLWHOwagTXxSht2sDBo2Q_0RlRR8VC";
-
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let players = [];
+let teams = [];
+let selectedTeams = {1:null, 2:null};
 
 async function login(){
  const button=document.getElementById("loginButton");
@@ -162,20 +215,22 @@ async function loadData(){
  const ranking=document.getElementById("ranking");
  const history=document.getElementById("history");
 
- const [p,m,s,mp]=await Promise.all([
+ const [p,m,s,mp,t]=await Promise.all([
   db.from("players").select("*").order("id"),
   db.from("matches").select("*").order("played_at",{ascending:false}),
   db.from("match_sides").select("*"),
-  db.from("match_players").select("*")
+  db.from("match_players").select("*"),
+  db.from("teams").select("*").order("name")
  ]);
 
- if(p.error||m.error||s.error||mp.error){
+ if(p.error||m.error||s.error||mp.error||t.error){
   ranking.textContent="Fehler beim Laden der Daten.";
-  history.textContent="Bitte Datenbankzugriff prüfen.";
+  history.textContent="Bitte Datenbankzugriff prüfen: "+(t.error?.message||"");
   return;
  }
 
  players=p.data;
+ teams=t.data;
  fillPlayerSelects();
 
  const counts={};
@@ -224,21 +279,115 @@ function changeMode(){
  document.getElementById("extra2").classList.toggle("hidden",!two);
 }
 
+function searchTeams(side){
+ const input=document.getElementById("team"+side);
+ const results=document.getElementById("results"+side);
+ const query=input.value.trim().toLowerCase();
+
+ selectedTeams[side]=null;
+ document.getElementById("selected"+side).innerHTML="";
+ document.getElementById("newTeam"+side).classList.add("hidden");
+
+ if(!query){
+  results.innerHTML="";
+  return;
+ }
+
+ const matches=teams.filter(t=>t.name.toLowerCase().includes(query));
+ results.innerHTML=matches.slice(0,12).map(t=>`
+  <button type="button" class="team-option" onclick="selectTeam(${side},${t.id})">
+   <b>${escapeHtml(t.name)}</b>
+   <div class="team-stats">OVR ${t.overall} · Angriff ${t.attack} · Mittelfeld ${t.midfield} · Abwehr ${t.defense}</div>
+  </button>
+ `).join("");
+
+ if(!matches.length){
+  results.innerHTML='<p class="muted">Keine passende Mannschaft gefunden.</p>';
+ }
+}
+
+function selectTeam(side,id){
+ const team=teams.find(t=>t.id===id);
+ if(!team)return;
+
+ selectedTeams[side]=team;
+ document.getElementById("team"+side).value=team.name;
+ document.getElementById("results"+side).innerHTML="";
+ document.getElementById("newTeam"+side).classList.add("hidden");
+
+ document.getElementById("selected"+side).innerHTML=`
+  <div class="selected-team">
+   ✓ <b>${escapeHtml(team.name)}</b><br>
+   OVR ${team.overall} · Angriff ${team.attack} · Mittelfeld ${team.midfield} · Abwehr ${team.defense}
+  </div>`;
+}
+
+function showNewTeam(side){
+ const name=document.getElementById("team"+side).value.trim();
+ document.getElementById("newTeam"+side).classList.remove("hidden");
+ document.getElementById("results"+side).innerHTML="";
+ document.getElementById("newName"+side).value=name;
+ document.getElementById("newMessage"+side).textContent="";
+}
+
+async function createTeam(side){
+ const message=document.getElementById("newMessage"+side);
+ const name=document.getElementById("newName"+side).value.trim();
+ const overall=Number(document.getElementById("overall"+side).value);
+ const attack=Number(document.getElementById("attack"+side).value);
+ const midfield=Number(document.getElementById("midfield"+side).value);
+ const defense=Number(document.getElementById("defense"+side).value);
+
+ if(!name){
+  message.textContent="Bitte einen Mannschaftsnamen eingeben.";
+  return;
+ }
+
+ const values=[overall,attack,midfield,defense];
+ if(values.some(v=>!Number.isFinite(v)||v<0||v>99)){
+  message.textContent="Bitte alle vier Werte zwischen 0 und 99 eintragen.";
+  return;
+ }
+
+ const existing=teams.find(t=>t.name.toLowerCase()===name.toLowerCase());
+ if(existing){
+  selectTeam(side,existing.id);
+  message.textContent="Diese Mannschaft gibt es bereits. Sie wurde ausgewählt.";
+  return;
+ }
+
+ message.textContent="Mannschaft wird gespeichert...";
+
+ const {data,error}=await db.from("teams").insert({
+  name,overall,attack,midfield,defense
+ }).select().single();
+
+ if(error){
+  message.textContent="Fehler: "+error.message;
+  return;
+ }
+
+ teams.push(data);
+ teams.sort((a,b)=>a.name.localeCompare(b.name,"de"));
+ selectTeam(side,data.id);
+ message.textContent="Mannschaft erfolgreich gespeichert!";
+}
+
 async function saveMatch(){
  const message=document.getElementById("saveMessage");
  const button=document.getElementById("saveButton");
  const mode=document.getElementById("mode").value;
+
  const ids1=[Number(document.getElementById("p1").value)];
  const ids2=[Number(document.getElementById("p3").value)];
  if(mode==="2v2"){
   ids1.push(Number(document.getElementById("p2").value));
   ids2.push(Number(document.getElementById("p4").value));
  }
+
  const all=[...ids1,...ids2];
- const team1=document.getElementById("team1").value.trim();
- const team2=document.getElementById("team2").value.trim();
- const rating1=Number(document.getElementById("rating1").value);
- const rating2=Number(document.getElementById("rating2").value);
+ const team1=selectedTeams[1];
+ const team2=selectedTeams[2];
  const goals1=Number(document.getElementById("goals1").value);
  const goals2=Number(document.getElementById("goals2").value);
 
@@ -246,11 +395,17 @@ async function saveMatch(){
   message.textContent="Jeder Spieler darf nur einmal pro Spiel vorkommen.";
   return;
  }
- if(!team1||!team2||!document.getElementById("rating1").value||!document.getElementById("rating2").value||
- !document.getElementById("goals1").value||!document.getElementById("goals2").value||
- !Number.isInteger(goals1)||!Number.isInteger(goals2)||goals1<0||goals2<0||
- rating1<0||rating1>99||rating2<0||rating2>99){
-  message.textContent="Bitte alle Felder korrekt ausfüllen.";
+
+ if(!team1||!team2){
+  message.textContent="Bitte für beide Teams eine Mannschaft suchen und auswählen oder neu anlegen.";
+  return;
+ }
+
+ if(!document.getElementById("goals1").value||
+    !document.getElementById("goals2").value||
+    !Number.isInteger(goals1)||!Number.isInteger(goals2)||
+    goals1<0||goals2<0){
+  message.textContent="Bitte beide Tor-Ergebnisse korrekt eintragen.";
   return;
  }
 
@@ -263,8 +418,16 @@ async function saveMatch(){
   if(e1)throw e1;
 
   const {error:e2}=await db.from("match_sides").insert([
-   {match_id:match.id,side_number:1,team_name:team1,team_rating:rating1,goals:goals1},
-   {match_id:match.id,side_number:2,team_name:team2,team_rating:rating2,goals:goals2}
+   {
+    match_id:match.id,side_number:1,
+    team_id:team1.id,team_name:team1.name,
+    team_rating:team1.overall,goals:goals1
+   },
+   {
+    match_id:match.id,side_number:2,
+    team_id:team2.id,team_name:team2.name,
+    team_rating:team2.overall,goals:goals2
+   }
   ]);
   if(e2)throw e2;
 
@@ -276,13 +439,29 @@ async function saveMatch(){
   if(e3)throw e3;
 
   message.textContent="Spiel erfolgreich gespeichert!";
-  ["team1","team2","rating1","rating2","goals1","goals2"].forEach(id=>document.getElementById(id).value="");
+
+  ["goals1","goals2"].forEach(id=>document.getElementById(id).value="");
+  resetTeam(1);
+  resetTeam(2);
   await loadData();
+
  }catch(error){
   message.textContent="Fehler beim Speichern: "+error.message+
    " Falls ein Teil gespeichert wurde, prüfe bitte die Spielhistorie.";
  }
  button.disabled=false;
+}
+
+function resetTeam(side){
+ selectedTeams[side]=null;
+ document.getElementById("team"+side).value="";
+ document.getElementById("results"+side).innerHTML="";
+ document.getElementById("selected"+side).innerHTML="";
+ document.getElementById("newTeam"+side).classList.add("hidden");
+
+ ["newName","overall","attack","midfield","defense"].forEach(prefix=>{
+  document.getElementById(prefix+side).value="";
+ });
 }
 
 function escapeHtml(value){
