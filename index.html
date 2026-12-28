@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -42,14 +42,20 @@ button:disabled{opacity:.5;cursor:wait}
 .new-team h4{margin:0 0 10px}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .stat-grid input{margin-bottom:8px}
-@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.teams{grid-template-columns:1fr}header{padding:20px}}
+@media(max-width:650px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .teams{grid-template-columns:1fr}
+ header{padding:20px}
+}
 </style>
 </head>
 <body>
+
 <header>
  <div class="logo">BROTHER <span>LEAGUE</span></div>
  <div class="muted">EA FC 26</div>
 </header>
+
 <main>
  <h1>Brother League 🏆</h1>
  <p class="muted">Vier Brüder. Ein Ziel. Wer ist der Beste?</p>
@@ -60,7 +66,7 @@ button:disabled{opacity:.5;cursor:wait}
    <button class="secondary" onclick="loadData()">Aktualisieren</button>
   </div>
   <div id="ranking" class="grid">Lade Rangliste...</div>
-  <p class="muted">Die Punkteberechnung folgt im nächsten Entwicklungsschritt.</p>
+  <p class="muted">Die Rangliste wird automatisch anhand der erspielten Punkte aktualisiert.</p>
  </section>
 
  <section class="panel">
@@ -68,6 +74,7 @@ button:disabled{opacity:.5;cursor:wait}
    <h2>Anmeldung</h2>
    <button id="logout" class="secondary hidden" onclick="logout()">Abmelden</button>
   </div>
+
   <div id="login">
    <label>E-Mail</label>
    <input id="email" type="email" placeholder="Gemeinsame E-Mail-Adresse">
@@ -80,6 +87,7 @@ button:disabled{opacity:.5;cursor:wait}
 
  <section id="entry" class="panel hidden">
   <h2>⚽ Neues Spiel eintragen</h2>
+
   <label>Spielmodus</label>
   <select id="mode" onchange="changeMode()">
    <option value="1v1">1 gegen 1</option>
@@ -87,34 +95,38 @@ button:disabled{opacity:.5;cursor:wait}
   </select>
 
   <div class="teams">
+
    <div class="team">
     <h3>Team 1</h3>
     <label>Spieler 1</label>
     <select id="p1"></select>
+
     <div id="extra1" class="hidden">
      <label>Spieler 2</label>
      <select id="p2"></select>
     </div>
 
     <label>Mannschaft suchen</label>
-    <input id="team1" placeholder="z.B. Real Madrid" autocomplete="off"
-     oninput="searchTeams(1)">
+    <input id="team1" placeholder="z.B. Real Madrid" autocomplete="off" oninput="searchTeams(1)">
     <div id="results1" class="search-results"></div>
     <div id="selected1"></div>
 
     <button type="button" class="secondary" onclick="showNewTeam(1)">
      + Neue Mannschaft anlegen
     </button>
+
     <div id="newTeam1" class="new-team hidden">
      <h4>Neue Mannschaft eintragen</h4>
      <label>Name der Mannschaft</label>
      <input id="newName1" placeholder="z.B. Real Madrid">
+
      <div class="stat-grid">
       <div><label>Gesamt (OVR)</label><input id="overall1" type="number" min="0" max="99" placeholder="85"></div>
       <div><label>Angriff</label><input id="attack1" type="number" min="0" max="99" placeholder="86"></div>
       <div><label>Mittelfeld</label><input id="midfield1" type="number" min="0" max="99" placeholder="84"></div>
       <div><label>Abwehr</label><input id="defense1" type="number" min="0" max="99" placeholder="83"></div>
      </div>
+
      <button type="button" onclick="createTeam(1)">Mannschaft speichern</button>
      <p id="newMessage1" class="message"></p>
     </div>
@@ -127,30 +139,33 @@ button:disabled{opacity:.5;cursor:wait}
     <h3>Team 2</h3>
     <label>Spieler 1</label>
     <select id="p3"></select>
+
     <div id="extra2" class="hidden">
      <label>Spieler 2</label>
      <select id="p4"></select>
     </div>
 
     <label>Mannschaft suchen</label>
-    <input id="team2" placeholder="z.B. FC Bayern" autocomplete="off"
-     oninput="searchTeams(2)">
+    <input id="team2" placeholder="z.B. FC Bayern" autocomplete="off" oninput="searchTeams(2)">
     <div id="results2" class="search-results"></div>
     <div id="selected2"></div>
 
     <button type="button" class="secondary" onclick="showNewTeam(2)">
      + Neue Mannschaft anlegen
     </button>
+
     <div id="newTeam2" class="new-team hidden">
      <h4>Neue Mannschaft eintragen</h4>
      <label>Name der Mannschaft</label>
      <input id="newName2" placeholder="z.B. FC Bayern">
+
      <div class="stat-grid">
       <div><label>Gesamt (OVR)</label><input id="overall2" type="number" min="0" max="99" placeholder="85"></div>
       <div><label>Angriff</label><input id="attack2" type="number" min="0" max="99" placeholder="86"></div>
       <div><label>Mittelfeld</label><input id="midfield2" type="number" min="0" max="99" placeholder="84"></div>
       <div><label>Abwehr</label><input id="defense2" type="number" min="0" max="99" placeholder="83"></div>
      </div>
+
      <button type="button" onclick="createTeam(2)">Mannschaft speichern</button>
      <p id="newMessage2" class="message"></p>
     </div>
@@ -183,11 +198,14 @@ async function login(){
  const button=document.getElementById("loginButton");
  button.disabled=true;
  document.getElementById("authMessage").textContent="Anmeldung läuft...";
+
  const {error}=await db.auth.signInWithPassword({
   email:document.getElementById("email").value.trim(),
   password:document.getElementById("password").value
  });
+
  button.disabled=false;
+
  if(error){
   document.getElementById("authMessage").textContent="Fehler: "+error.message;
  }else{
@@ -215,17 +233,22 @@ async function loadData(){
  const ranking=document.getElementById("ranking");
  const history=document.getElementById("history");
 
- const [p,m,s,mp,t]=await Promise.all([
+ const [p,m,s,mp,t,r]=await Promise.all([
   db.from("players").select("*").order("id"),
   db.from("matches").select("*").order("played_at",{ascending:false}),
   db.from("match_sides").select("*"),
   db.from("match_players").select("*"),
-  db.from("teams").select("*").order("name")
+  db.from("teams").select("*").order("name"),
+  db.from("player_rankings").select("*")
+   .order("points",{ascending:false})
+   .order("wins",{ascending:false})
+   .order("name",{ascending:true})
  ]);
 
- if(p.error||m.error||s.error||mp.error||t.error){
+ if(p.error||m.error||s.error||mp.error||t.error||r.error){
   ranking.textContent="Fehler beim Laden der Daten.";
-  history.textContent="Bitte Datenbankzugriff prüfen: "+(t.error?.message||"");
+  history.textContent="Bitte Datenbankzugriff prüfen: "+
+   (r.error?.message||t.error?.message||p.error?.message||m.error?.message||"");
   return;
  }
 
@@ -233,19 +256,32 @@ async function loadData(){
  teams=t.data;
  fillPlayerSelects();
 
- const counts={};
- players.forEach(player=>counts[player.id]=0);
- mp.data.forEach(row=>{if(counts[row.player_id]!==undefined)counts[row.player_id]++});
+ // Echte Rangliste aus Supabase
+ let currentRank=0;
 
- ranking.innerHTML=players.map((player,i)=>`
-  <div class="player">
-   <div class="rank">${i+1}.</div>
-   <div class="name">${escapeHtml(player.name)}</div>
-   <div class="muted">${counts[player.id]||0} Spiele</div>
-   <div class="muted">0 Punkte</div>
-  </div>
- `).join("");
+ ranking.innerHTML=r.data.map((player,i)=>{
+  if(
+   i===0 ||
+   Number(player.points)!==Number(r.data[i-1].points) ||
+   Number(player.wins)!==Number(r.data[i-1].wins)
+  ){
+   currentRank=i+1;
+  }
 
+  return `
+   <div class="player">
+    <div class="rank">${currentRank}.</div>
+    <div class="name">${escapeHtml(player.name)}</div>
+    <div class="muted">${player.games} Spiele</div>
+    <div class="muted">${player.wins} Siege</div>
+    <div style="color:#a3e635;font-weight:bold;margin-top:8px">
+     ${player.points} Punkte
+    </div>
+   </div>
+  `;
+ }).join("") || '<p class="muted">Noch keine Ranglistendaten vorhanden.</p>';
+
+ // Spielhistorie
  if(!m.data.length){
   history.innerHTML='<p class="muted">Noch keine Spiele eingetragen.</p>';
   return;
@@ -253,8 +289,14 @@ async function loadData(){
 
  history.innerHTML=m.data.map(match=>{
   const sides=s.data.filter(x=>x.match_id===match.id).sort((a,b)=>a.side_number-b.side_number);
-  const names=[1,2].map(side=>mp.data.filter(x=>x.match_id===match.id&&x.side_number===side).map(x=>players.find(p=>p.id===x.player_id)?.name||"?").join(" + "));
+
+  const names=[1,2].map(side=>
+   mp.data.filter(x=>x.match_id===match.id&&x.side_number===side)
+    .map(x=>players.find(p=>p.id===x.player_id)?.name||"?").join(" + ")
+  );
+
   if(sides.length!==2)return "";
+
   return `<div class="match">
    <div><b>${escapeHtml(names[0])}</b> (${escapeHtml(sides[0].team_name)})
    <b>${sides[0].goals} : ${sides[1].goals}</b>
@@ -268,7 +310,9 @@ function fillPlayerSelects(){
  ["p1","p2","p3","p4"].forEach(id=>{
   const select=document.getElementById(id);
   const old=select.value;
-  select.innerHTML=players.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+  select.innerHTML=players.map(p=>
+   `<option value="${p.id}">${escapeHtml(p.name)}</option>`
+  ).join("");
   if(players.some(p=>String(p.id)===old))select.value=old;
  });
 }
@@ -294,6 +338,7 @@ function searchTeams(side){
  }
 
  const matches=teams.filter(t=>t.name.toLowerCase().includes(query));
+
  results.innerHTML=matches.slice(0,12).map(t=>`
   <button type="button" class="team-option" onclick="selectTeam(${side},${t.id})">
    <b>${escapeHtml(t.name)}</b>
@@ -350,6 +395,7 @@ async function createTeam(side){
  }
 
  const existing=teams.find(t=>t.name.toLowerCase()===name.toLowerCase());
+
  if(existing){
   selectTeam(side,existing.id);
   message.textContent="Diese Mannschaft gibt es bereits. Sie wurde ausgewählt.";
@@ -380,6 +426,7 @@ async function saveMatch(){
 
  const ids1=[Number(document.getElementById("p1").value)];
  const ids2=[Number(document.getElementById("p3").value)];
+
  if(mode==="2v2"){
   ids1.push(Number(document.getElementById("p2").value));
   ids2.push(Number(document.getElementById("p4").value));
@@ -415,6 +462,7 @@ async function saveMatch(){
  try{
   const {data:match,error:e1}=await db.from("matches")
    .insert({mode}).select().single();
+
   if(e1)throw e1;
 
   const {error:e2}=await db.from("match_sides").insert([
@@ -429,18 +477,23 @@ async function saveMatch(){
     team_rating:team2.overall,goals:goals2
    }
   ]);
+
   if(e2)throw e2;
 
   const rows=[
    ...ids1.map(id=>({match_id:match.id,player_id:id,side_number:1})),
    ...ids2.map(id=>({match_id:match.id,player_id:id,side_number:2}))
   ];
+
   const {error:e3}=await db.from("match_players").insert(rows);
   if(e3)throw e3;
 
   message.textContent="Spiel erfolgreich gespeichert!";
 
-  ["goals1","goals2"].forEach(id=>document.getElementById(id).value="");
+  ["goals1","goals2"].forEach(id=>
+   document.getElementById(id).value=""
+  );
+
   resetTeam(1);
   resetTeam(2);
   await loadData();
@@ -449,6 +502,7 @@ async function saveMatch(){
   message.textContent="Fehler beim Speichern: "+error.message+
    " Falls ein Teil gespeichert wurde, prüfe bitte die Spielhistorie.";
  }
+
  button.disabled=false;
 }
 
@@ -474,3 +528,4 @@ loadData();
 </script>
 </body>
 </html>
+```
