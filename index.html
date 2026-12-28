@@ -491,8 +491,12 @@ async function saveMatch(){
   // NEU: Rangliste in Supabase neu berechnen
   message.textContent="Rangliste wird aktualisiert...";
 
-  const {error:e4}=await db.rpc("recalculate_player_rankings");
-  if(e4)throw e4;
+  const {data:rpcData,error:e4}=await db.rpc("recalculate_player_rankings");
+
+console.log("RPC Ergebnis:", rpcData);
+console.log("RPC Fehler:", e4);
+
+if(e4)throw e4;
 
   message.textContent="Spiel und Rangliste erfolgreich aktualisiert!";
 
