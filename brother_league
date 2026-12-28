@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brother League</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #10131b;
+      color: white;
+    }
+
+    header {
+      padding: 28px 8%;
+      background: #191e2a;
+      border-bottom: 1px solid #303747;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .logo span { color: #a3e635; }
+
+    .tag {
+      color: #a3e635;
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    main {
+      max-width: 1050px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    h1 { font-size: 36px; margin-bottom: 8px; }
+    .subtitle { color: #929bad; margin-bottom: 35px; }
+
+    .panel {
+      background: #191e2a;
+      border: 1px solid #303747;
+      border-radius: 14px;
+      padding: 25px;
+      margin-bottom: 25px;
+    }
+
+    h2 { margin-top: 0; font-size: 21px; }
+
+    .ranking {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .player {
+      background: #222938;
+      padding: 20px 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .number {
+      color: #a3e635;
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    .player-name {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .points {
+      color: #929bad;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    label {
+      display: block;
+      color: #c3cad6;
+      margin: 17px 0 8px;
+      font-size: 14px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px;
+      background: #222938;
+      border: 1px solid #3b465b;
+      border-radius: 8px;
+      color: white;
+      font-size: 15px;
+    }
+
+    .teams {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .team-box {
+      background: #222938;
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .team-box h3 { margin-top: 0; }
+
+    button {
+      background: #a3e635;
+      color: #10131b;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 22px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 22px;
+      width: 100%;
+    }
+
+    button:hover { background: #bef264; }
+
+    .empty {
+      color: #929bad;
+      text-align: center;
+      padding: 20px;
+    }
+
+    @media(max-width: 650px) {
+      .ranking { grid-template-columns: repeat(2, 1fr); }
+      .teams { grid-template-columns: 1fr; }
+      header { padding: 22px 5%; }
+      h1 { font-size: 29px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">BROTHER <span>LEAGUE</span></div>
+  <div class="tag">EA FC 26</div>
+</header>
+
+<main>
+
+  <h1>Die Rangliste</h1>
+  <p class="subtitle">Vier Brüder. Ein Ziel. Wer ist der Beste?</p>
+
+  <section class="panel">
+    <h2>🏆 Aktuelle Rangliste</h2>
+
+    <div class="ranking">
+      <div class="player">
+        <div class="number">1.</div>
+        <div class="player-name">Philipp</div>
+        <div class="points">0 Punkte</div>
+      </div>
+
+      <div class="player">
+        <div class="number">2.</div>
+        <div class="player-name">Christian</div>
+        <div class="points">0 Punkte</div>
+      </div>
+
+      <div class="player">
+        <div class="number">3.</div>
+        <div class="player-name">Daniel</div>
+        <div class="points">0 Punkte</div>
+      </div>
+
+      <div class="player">
+        <div class="number">4.</div>
+        <div class="player-name">Nathanael</div>
+        <div class="points">0 Punkte</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>⚽ Neues Spiel eintragen</h2>
+
+    <label>Spielmodus</label>
+    <select id="mode" onchange="changeMode()">
+      <option value="1v1">1 gegen 1</option>
+      <option value="2v2">2 gegen 2</option>
+    </select>
+
+    <div class="teams">
+
+      <div class="team-box">
+        <h3>Team 1</h3>
+
+        <label>Spieler 1</label>
+        <select id="p1">
+          <option>Philipp</option>
+          <option>Christian</option>
+          <option>Daniel</option>
+          <option>Nathanael</option>
+        </select>
+
+        <div id="extra1" style="display:none">
+          <label>Spieler 2</label>
+          <select id="p2">
+            <option>Christian</option>
+            <option>Philipp</option>
+            <option>Daniel</option>
+            <option>Nathanael</option>
+          </select>
+        </div>
+
+        <label>Mannschaft</label>
+        <input id="team1" placeholder="z.B. Real Madrid">
+
+        <label>Erzielte Tore</label>
+        <input id="goals1" type="number" min="0" placeholder="0">
+      </div>
+
+      <div class="team-box">
+        <h3>Team 2</h3>
+
+        <label>Spieler 1</label>
+        <select id="p3">
+          <option>Christian</option>
+          <option>Philipp</option>
+          <option>Daniel</option>
+          <option>Nathanael</option>
+        </select>
+
+        <div id="extra2" style="display:none">
+          <label>Spieler 2</label>
+          <select id="p4">
+            <option>Nathanael</option>
+            <option>Philipp</option>
+            <option>Christian</option>
+            <option>Daniel</option>
+          </select>
+        </div>
+
+        <label>Mannschaft</label>
+        <input id="team2" placeholder="z.B. FC Bayern">
+
+        <label>Erzielte Tore</label>
+        <input id="goals2" type="number" min="0" placeholder="0">
+      </div>
+
+    </div>
+
+    <button onclick="submitMatch()">Spiel eintragen</button>
+    <p id="message" class="empty"></p>
+  </section>
+
+  <section class="panel">
+    <h2>📋 Letzte Spiele</h2>
+    <p class="empty">Bisher wurden noch keine Spiele eingetragen.</p>
+  </section>
+
+</main>
+
+<script>
+  function changeMode() {
+    const is2v2 = document.getElementById("mode").value === "2v2";
+
+    document.getElementById("extra1").style.display =
+      is2v2 ? "block" : "none";
+
+    document.getElementById("extra2").style.display =
+      is2v2 ? "block" : "none";
+  }
+
+  function submitMatch() {
+    document.getElementById("message").textContent =
+      "Die Datenbankverbindung richten wir im nächsten Schritt ein. Dieses Spiel wurde noch nicht gespeichert.";
+  }
+</script>
+
+</body>
+</html>
