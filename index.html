@@ -2,290 +2,296 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Brother League</title>
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #10131b;
-      color: white;
-    }
-
-    header {
-      padding: 28px 8%;
-      background: #191e2a;
-      border-bottom: 1px solid #303747;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo {
-      font-size: 25px;
-      font-weight: 900;
-      letter-spacing: 1px;
-    }
-
-    .logo span { color: #a3e635; }
-
-    .tag {
-      color: #a3e635;
-      font-size: 12px;
-      letter-spacing: 2px;
-    }
-
-    main {
-      max-width: 1050px;
-      margin: 45px auto;
-      padding: 0 20px;
-    }
-
-    h1 { font-size: 36px; margin-bottom: 8px; }
-    .subtitle { color: #929bad; margin-bottom: 35px; }
-
-    .panel {
-      background: #191e2a;
-      border: 1px solid #303747;
-      border-radius: 14px;
-      padding: 25px;
-      margin-bottom: 25px;
-    }
-
-    h2 { margin-top: 0; font-size: 21px; }
-
-    .ranking {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-    }
-
-    .player {
-      background: #222938;
-      padding: 20px 10px;
-      border-radius: 10px;
-      text-align: center;
-    }
-
-    .number {
-      color: #a3e635;
-      font-size: 26px;
-      font-weight: bold;
-    }
-
-    .player-name {
-      margin-top: 10px;
-      font-weight: bold;
-    }
-
-    .points {
-      color: #929bad;
-      font-size: 13px;
-      margin-top: 5px;
-    }
-
-    label {
-      display: block;
-      color: #c3cad6;
-      margin: 17px 0 8px;
-      font-size: 14px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 13px;
-      background: #222938;
-      border: 1px solid #3b465b;
-      border-radius: 8px;
-      color: white;
-      font-size: 15px;
-    }
-
-    .teams {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    .team-box {
-      background: #222938;
-      border-radius: 10px;
-      padding: 18px;
-    }
-
-    .team-box h3 { margin-top: 0; }
-
-    button {
-      background: #a3e635;
-      color: #10131b;
-      border: none;
-      border-radius: 8px;
-      padding: 14px 22px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 22px;
-      width: 100%;
-    }
-
-    button:hover { background: #bef264; }
-
-    .empty {
-      color: #929bad;
-      text-align: center;
-      padding: 20px;
-    }
-
-    @media(max-width: 650px) {
-      .ranking { grid-template-columns: repeat(2, 1fr); }
-      .teams { grid-template-columns: 1fr; }
-      header { padding: 22px 5%; }
-      h1 { font-size: 29px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brother League</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131b;color:white;font-family:Arial,sans-serif}
+header{padding:25px 7%;background:#191e2a;border-bottom:1px solid #303747;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900}.logo span{color:#a3e635}
+main{max-width:1000px;margin:40px auto;padding:0 20px}
+h1{font-size:34px;margin-bottom:8px}
+.muted{color:#929bad}
+.panel{background:#191e2a;border:1px solid #303747;border-radius:13px;padding:24px;margin:24px 0}
+h2{font-size:21px;margin-top:0}
+input,select{width:100%;padding:13px;margin:7px 0 14px;background:#222938;color:white;border:1px solid #3b465b;border-radius:8px}
+label{font-size:14px;color:#c3cad6}
+button{background:#a3e635;color:#10131b;border:0;border-radius:8px;padding:13px 20px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.secondary{background:#303747;color:white}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.player{background:#222938;padding:18px 8px;text-align:center;border-radius:10px}
+.rank{font-size:25px;color:#a3e635;font-weight:bold}
+.name{font-weight:bold;margin:8px 0}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.team{background:#222938;border-radius:10px;padding:16px}
+.hidden{display:none!important}
+.match{padding:14px 0;border-bottom:1px solid #303747}
+.match:last-child{border:0}
+.top{display:flex;gap:12px;align-items:center}
+.top button{margin-left:auto}
+.message{margin-top:15px;color:#a3e635}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.teams{grid-template-columns:1fr}header{padding:20px}}
+</style>
 </head>
-
 <body>
-
 <header>
-  <div class="logo">BROTHER <span>LEAGUE</span></div>
-  <div class="tag">EA FC 26</div>
+ <div class="logo">BROTHER <span>LEAGUE</span></div>
+ <div class="muted">EA FC 26</div>
 </header>
-
 <main>
+ <h1>Brother League 🏆</h1>
+ <p class="muted">Vier Brüder. Ein Ziel. Wer ist der Beste?</p>
 
-  <h1>Die Rangliste</h1>
-  <p class="subtitle">Vier Brüder. Ein Ziel. Wer ist der Beste?</p>
+ <section class="panel">
+  <div class="top">
+   <h2>Rangliste</h2>
+   <button class="secondary" onclick="loadData()">Aktualisieren</button>
+  </div>
+  <div id="ranking" class="grid">Lade Rangliste...</div>
+  <p class="muted">Die Punkteberechnung folgt im nächsten Entwicklungsschritt.</p>
+ </section>
 
-  <section class="panel">
-    <h2>🏆 Aktuelle Rangliste</h2>
+ <section class="panel">
+  <div class="top">
+   <h2>Anmeldung</h2>
+   <button id="logout" class="secondary hidden" onclick="logout()">Abmelden</button>
+  </div>
+  <div id="login">
+   <label>E-Mail</label>
+   <input id="email" type="email" placeholder="Gemeinsame E-Mail-Adresse">
+   <label>Passwort</label>
+   <input id="password" type="password" placeholder="Gemeinsames Passwort">
+   <button id="loginButton" onclick="login()">Anmelden</button>
+  </div>
+  <p id="authMessage" class="message"></p>
+ </section>
 
-    <div class="ranking">
-      <div class="player">
-        <div class="number">1.</div>
-        <div class="player-name">Philipp</div>
-        <div class="points">0 Punkte</div>
-      </div>
-
-      <div class="player">
-        <div class="number">2.</div>
-        <div class="player-name">Christian</div>
-        <div class="points">0 Punkte</div>
-      </div>
-
-      <div class="player">
-        <div class="number">3.</div>
-        <div class="player-name">Daniel</div>
-        <div class="points">0 Punkte</div>
-      </div>
-
-      <div class="player">
-        <div class="number">4.</div>
-        <div class="player-name">Nathanael</div>
-        <div class="points">0 Punkte</div>
-      </div>
+ <section id="entry" class="panel hidden">
+  <h2>⚽ Neues Spiel eintragen</h2>
+  <label>Spielmodus</label>
+  <select id="mode" onchange="changeMode()">
+   <option value="1v1">1 gegen 1</option>
+   <option value="2v2">2 gegen 2</option>
+  </select>
+  <div class="teams">
+   <div class="team">
+    <h3>Team 1</h3>
+    <label>Spieler 1</label>
+    <select id="p1"></select>
+    <div id="extra1" class="hidden">
+     <label>Spieler 2</label>
+     <select id="p2"></select>
     </div>
-  </section>
-
-  <section class="panel">
-    <h2>⚽ Neues Spiel eintragen</h2>
-
-    <label>Spielmodus</label>
-    <select id="mode" onchange="changeMode()">
-      <option value="1v1">1 gegen 1</option>
-      <option value="2v2">2 gegen 2</option>
-    </select>
-
-    <div class="teams">
-
-      <div class="team-box">
-        <h3>Team 1</h3>
-
-        <label>Spieler 1</label>
-        <select id="p1">
-          <option>Philipp</option>
-          <option>Christian</option>
-          <option>Daniel</option>
-          <option>Nathanael</option>
-        </select>
-
-        <div id="extra1" style="display:none">
-          <label>Spieler 2</label>
-          <select id="p2">
-            <option>Christian</option>
-            <option>Philipp</option>
-            <option>Daniel</option>
-            <option>Nathanael</option>
-          </select>
-        </div>
-
-        <label>Mannschaft</label>
-        <input id="team1" placeholder="z.B. Real Madrid">
-
-        <label>Erzielte Tore</label>
-        <input id="goals1" type="number" min="0" placeholder="0">
-      </div>
-
-      <div class="team-box">
-        <h3>Team 2</h3>
-
-        <label>Spieler 1</label>
-        <select id="p3">
-          <option>Christian</option>
-          <option>Philipp</option>
-          <option>Daniel</option>
-          <option>Nathanael</option>
-        </select>
-
-        <div id="extra2" style="display:none">
-          <label>Spieler 2</label>
-          <select id="p4">
-            <option>Nathanael</option>
-            <option>Philipp</option>
-            <option>Christian</option>
-            <option>Daniel</option>
-          </select>
-        </div>
-
-        <label>Mannschaft</label>
-        <input id="team2" placeholder="z.B. FC Bayern">
-
-        <label>Erzielte Tore</label>
-        <input id="goals2" type="number" min="0" placeholder="0">
-      </div>
-
+    <label>Mannschaft</label>
+    <input id="team1" placeholder="z.B. Real Madrid">
+    <label>EA-Mannschaftsstärke</label>
+    <input id="rating1" type="number" min="0" max="99" step="0.1" placeholder="z.B. 85">
+    <label>Tore</label>
+    <input id="goals1" type="number" min="0" step="1" placeholder="0">
+   </div>
+   <div class="team">
+    <h3>Team 2</h3>
+    <label>Spieler 1</label>
+    <select id="p3"></select>
+    <div id="extra2" class="hidden">
+     <label>Spieler 2</label>
+     <select id="p4"></select>
     </div>
+    <label>Mannschaft</label>
+    <input id="team2" placeholder="z.B. FC Bayern">
+    <label>EA-Mannschaftsstärke</label>
+    <input id="rating2" type="number" min="0" max="99" step="0.1" placeholder="z.B. 85">
+    <label>Tore</label>
+    <input id="goals2" type="number" min="0" step="1" placeholder="0">
+   </div>
+  </div>
+  <button id="saveButton" onclick="saveMatch()">Spiel speichern</button>
+  <p id="saveMessage" class="message"></p>
+ </section>
 
-    <button onclick="submitMatch()">Spiel eintragen</button>
-    <p id="message" class="empty"></p>
-  </section>
-
-  <section class="panel">
-    <h2>📋 Letzte Spiele</h2>
-    <p class="empty">Bisher wurden noch keine Spiele eingetragen.</p>
-  </section>
-
+ <section class="panel">
+  <h2>📋 Spielhistorie</h2>
+  <div id="history" class="muted">Lade Spiele...</div>
+ </section>
 </main>
 
 <script>
-  function changeMode() {
-    const is2v2 = document.getElementById("mode").value === "2v2";
+const SUPABASE_URL = "https://rkbagczjjtykzsnygofg.supabase.co";
+const SUPABASE_KEY = "HIER_DEINEN_PUBLISHABLE_KEY_EINSETZEN";
 
-    document.getElementById("extra1").style.display =
-      is2v2 ? "block" : "none";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    document.getElementById("extra2").style.display =
-      is2v2 ? "block" : "none";
-  }
+let players = [];
 
-  function submitMatch() {
-    document.getElementById("message").textContent =
-      "Die Datenbankverbindung richten wir im nächsten Schritt ein. Dieses Spiel wurde noch nicht gespeichert.";
-  }
+async function login(){
+ const button=document.getElementById("loginButton");
+ button.disabled=true;
+ document.getElementById("authMessage").textContent="Anmeldung läuft...";
+ const {error}=await db.auth.signInWithPassword({
+  email:document.getElementById("email").value.trim(),
+  password:document.getElementById("password").value
+ });
+ button.disabled=false;
+ if(error){
+  document.getElementById("authMessage").textContent="Fehler: "+error.message;
+ }else{
+  document.getElementById("authMessage").textContent="Erfolgreich angemeldet!";
+ }
+}
+
+async function logout(){
+ await db.auth.signOut();
+}
+
+function updateAuth(session){
+ const loggedIn=!!session;
+ document.getElementById("login").classList.toggle("hidden",loggedIn);
+ document.getElementById("logout").classList.toggle("hidden",!loggedIn);
+ document.getElementById("entry").classList.toggle("hidden",!loggedIn);
+ document.getElementById("authMessage").textContent=loggedIn?"Du bist angemeldet.":"";
+}
+
+db.auth.onAuthStateChange((_event,session)=>{
+ updateAuth(session);
+});
+
+async function loadData(){
+ const ranking=document.getElementById("ranking");
+ const history=document.getElementById("history");
+
+ const [p,m,s,mp]=await Promise.all([
+  db.from("players").select("*").order("id"),
+  db.from("matches").select("*").order("played_at",{ascending:false}),
+  db.from("match_sides").select("*"),
+  db.from("match_players").select("*")
+ ]);
+
+ if(p.error||m.error||s.error||mp.error){
+  ranking.textContent="Fehler beim Laden der Daten.";
+  history.textContent="Bitte Datenbankzugriff prüfen.";
+  return;
+ }
+
+ players=p.data;
+ fillPlayerSelects();
+
+ const counts={};
+ players.forEach(player=>counts[player.id]=0);
+ mp.data.forEach(row=>{if(counts[row.player_id]!==undefined)counts[row.player_id]++});
+
+ ranking.innerHTML=players.map((player,i)=>`
+  <div class="player">
+   <div class="rank">${i+1}.</div>
+   <div class="name">${escapeHtml(player.name)}</div>
+   <div class="muted">${counts[player.id]||0} Spiele</div>
+   <div class="muted">0 Punkte</div>
+  </div>
+ `).join("");
+
+ if(!m.data.length){
+  history.innerHTML='<p class="muted">Noch keine Spiele eingetragen.</p>';
+  return;
+ }
+
+ history.innerHTML=m.data.map(match=>{
+  const sides=s.data.filter(x=>x.match_id===match.id).sort((a,b)=>a.side_number-b.side_number);
+  const names=[1,2].map(side=>mp.data.filter(x=>x.match_id===match.id&&x.side_number===side).map(x=>players.find(p=>p.id===x.player_id)?.name||"?").join(" + "));
+  if(sides.length!==2)return "";
+  return `<div class="match">
+   <div><b>${escapeHtml(names[0])}</b> (${escapeHtml(sides[0].team_name)})
+   <b>${sides[0].goals} : ${sides[1].goals}</b>
+   (${escapeHtml(sides[1].team_name)}) <b>${escapeHtml(names[1])}</b></div>
+   <small class="muted">${match.mode} · ${new Date(match.played_at).toLocaleString("de-DE")}</small>
+  </div>`;
+ }).join("")||"Noch keine vollständigen Spiele vorhanden.";
+}
+
+function fillPlayerSelects(){
+ ["p1","p2","p3","p4"].forEach(id=>{
+  const select=document.getElementById(id);
+  const old=select.value;
+  select.innerHTML=players.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+  if(players.some(p=>String(p.id)===old))select.value=old;
+ });
+}
+
+function changeMode(){
+ const two=document.getElementById("mode").value==="2v2";
+ document.getElementById("extra1").classList.toggle("hidden",!two);
+ document.getElementById("extra2").classList.toggle("hidden",!two);
+}
+
+async function saveMatch(){
+ const message=document.getElementById("saveMessage");
+ const button=document.getElementById("saveButton");
+ const mode=document.getElementById("mode").value;
+ const ids1=[Number(document.getElementById("p1").value)];
+ const ids2=[Number(document.getElementById("p3").value)];
+ if(mode==="2v2"){
+  ids1.push(Number(document.getElementById("p2").value));
+  ids2.push(Number(document.getElementById("p4").value));
+ }
+ const all=[...ids1,...ids2];
+ const team1=document.getElementById("team1").value.trim();
+ const team2=document.getElementById("team2").value.trim();
+ const rating1=Number(document.getElementById("rating1").value);
+ const rating2=Number(document.getElementById("rating2").value);
+ const goals1=Number(document.getElementById("goals1").value);
+ const goals2=Number(document.getElementById("goals2").value);
+
+ if(new Set(all).size!==all.length){
+  message.textContent="Jeder Spieler darf nur einmal pro Spiel vorkommen.";
+  return;
+ }
+ if(!team1||!team2||!document.getElementById("rating1").value||!document.getElementById("rating2").value||
+ !document.getElementById("goals1").value||!document.getElementById("goals2").value||
+ !Number.isInteger(goals1)||!Number.isInteger(goals2)||goals1<0||goals2<0||
+ rating1<0||rating1>99||rating2<0||rating2>99){
+  message.textContent="Bitte alle Felder korrekt ausfüllen.";
+  return;
+ }
+
+ button.disabled=true;
+ message.textContent="Spiel wird gespeichert...";
+
+ try{
+  const {data:match,error:e1}=await db.from("matches")
+   .insert({mode}).select().single();
+  if(e1)throw e1;
+
+  const {error:e2}=await db.from("match_sides").insert([
+   {match_id:match.id,side_number:1,team_name:team1,team_rating:rating1,goals:goals1},
+   {match_id:match.id,side_number:2,team_name:team2,team_rating:rating2,goals:goals2}
+  ]);
+  if(e2)throw e2;
+
+  const rows=[
+   ...ids1.map(id=>({match_id:match.id,player_id:id,side_number:1})),
+   ...ids2.map(id=>({match_id:match.id,player_id:id,side_number:2}))
+  ];
+  const {error:e3}=await db.from("match_players").insert(rows);
+  if(e3)throw e3;
+
+  message.textContent="Spiel erfolgreich gespeichert!";
+  ["team1","team2","rating1","rating2","goals1","goals2"].forEach(id=>document.getElementById(id).value="");
+  await loadData();
+ }catch(error){
+  message.textContent="Fehler beim Speichern: "+error.message+
+   " Falls ein Teil gespeichert wurde, prüfe bitte die Spielhistorie.";
+ }
+ button.disabled=false;
+}
+
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+loadData();
 </script>
-
 </body>
 </html>
