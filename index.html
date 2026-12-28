@@ -42,6 +42,25 @@ button:disabled{opacity:.5;cursor:wait}
 .new-team h4{margin:0 0 10px}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .stat-grid input{margin-bottom:8px}
+
+/* Individuelle Punkte in der Spielhistorie */
+.history-player{display:inline-block;margin:3px 0}
+.player-points{
+ display:inline-block;
+ margin-left:5px;
+ padding:4px 7px;
+ border-radius:6px;
+ background:#263522;
+ color:#a3e635;
+ font-size:12px;
+ font-weight:bold;
+ white-space:nowrap;
+}
+.points-missing{
+ background:#303747;
+ color:#aeb8c9;
+}
+
 @media(max-width:650px){
  .grid{grid-template-columns:repeat(2,1fr)}
  .teams{grid-template-columns:1fr}
@@ -233,7 +252,7 @@ async function loadData(){
  const ranking=document.getElementById("ranking");
  const history=document.getElementById("history");
 
- const [p,m,s,mp,t,r]=await Promise.all([
+ const [p,m,s,mp,t,r,points]=await Promise.all([
   db.from("players").select("*").order("id"),
   db.from("matches").select("*").order("played_at",{ascending:false}),
   db.from("match_sides").select("*"),
@@ -242,13 +261,14 @@ async function loadData(){
   db.from("player_rankings").select("*")
    .order("points",{ascending:false})
    .order("wins",{ascending:false})
-   .order("name",{ascending:true})
+   .order("name",{ascending:true}),
+  db.from("match_player_points").select("*")
  ]);
 
- if(p.error||m.error||s.error||mp.error||t.error||r.error){
+ if(p.error||m.error||s.error||mp.error||t.error||r.error||points.error){
   ranking.textContent="Fehler beim Laden der Daten.";
   history.textContent="Bitte Datenbankzugriff prüfen: "+
-   (r.error?.message||t.error?.message||p.error?.message||m.error?.message||"");
+   (points.error?.message||r.error?.message||t.error?.message||p.error?.message||m.error?.message||"");
   return;
  }
 
@@ -256,7 +276,7 @@ async function loadData(){
  teams=t.data;
  fillPlayerSelects();
 
- // Echte Rangliste aus Supabase
+ // Rangliste aus Supabase
  let currentRank=0;
 
  ranking.innerHTML=r.data.map((player,i)=>{
@@ -288,19 +308,52 @@ async function loadData(){
  }
 
  history.innerHTML=m.data.map(match=>{
-  const sides=s.data.filter(x=>x.match_id===match.id).sort((a,b)=>a.side_number-b.side_number);
-
-  const names=[1,2].map(side=>
-   mp.data.filter(x=>x.match_id===match.id&&x.side_number===side)
-    .map(x=>players.find(p=>p.id===x.player_id)?.name||"?").join(" + ")
-  );
+  const sides=s.data
+   .filter(x=>x.match_id===match.id)
+   .sort((a,b)=>a.side_number-b.side_number);
 
   if(sides.length!==2)return "";
 
+  // Spieler und ihre individuell erhaltenen Punkte
+  const sidePlayers=[1,2].map(side=>{
+   return mp.data
+    .filter(x=>x.match_id===match.id&&x.side_number===side)
+    .map(x=>{
+     const player=players.find(p=>p.id===x.player_id);
+     const playerName=player?.name||"?";
+
+     const earned=points.data.find(point=>
+      point.match_id===match.id&&point.player_id===x.player_id
+     );
+
+     let pointDisplay;
+     let pointClass="player-points";
+
+     if(earned && earned.points!==null){
+      pointDisplay=`+${earned.points} P`;
+     }else{
+      pointDisplay="offen";
+      pointClass+=" points-missing";
+     }
+
+     return `
+      <span class="history-player">
+       <b>${escapeHtml(playerName)}</b>
+       <span class="${pointClass}">${pointDisplay}</span>
+      </span>
+     `;
+    })
+    .join(" + ");
+  });
+
   return `<div class="match">
-   <div><b>${escapeHtml(names[0])}</b> (${escapeHtml(sides[0].team_name)})
-   <b>${sides[0].goals} : ${sides[1].goals}</b>
-   (${escapeHtml(sides[1].team_name)}) <b>${escapeHtml(names[1])}</b></div>
+   <div>
+    ${sidePlayers[0]}
+    <b>(${escapeHtml(sides[0].team_name)})</b>
+    <b>${sides[0].goals} : ${sides[1].goals}</b>
+    <b>(${escapeHtml(sides[1].team_name)})</b>
+    ${sidePlayers[1]}
+   </div>
    <small class="muted">${match.mode} · ${new Date(match.played_at).toLocaleString("de-DE")}</small>
   </div>`;
  }).join("")||"Noch keine vollständigen Spiele vorhanden.";
@@ -488,15 +541,11 @@ async function saveMatch(){
   const {error:e3}=await db.from("match_players").insert(rows);
   if(e3)throw e3;
 
-  // NEU: Rangliste in Supabase neu berechnen
+  // Rangliste und individuelle Punkte neu berechnen
   message.textContent="Rangliste wird aktualisiert...";
 
-  const {data:rpcData,error:e4}=await db.rpc("recalculate_player_rankings");
-
-console.log("RPC Ergebnis:", rpcData);
-console.log("RPC Fehler:", e4);
-
-if(e4)throw e4;
+  const {error:e4}=await db.rpc("recalculate_player_rankings");
+  if(e4)throw e4;
 
   message.textContent="Spiel und Rangliste erfolgreich aktualisiert!";
 
@@ -506,6 +555,7 @@ if(e4)throw e4;
 
   resetTeam(1);
   resetTeam(2);
+
   await loadData();
 
  }catch(error){
